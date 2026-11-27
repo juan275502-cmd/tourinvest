@@ -1,0 +1,55 @@
+name: tourinvest
+description: "Plataforma de inversion turistica en Colombia"
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.5
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  dio: ^5.7.0
+  go_router: ^18.1.1
+  shared_preferences: ^2.3.2
+  get_it: ^9.3.0
+  characters: ^1.3.0
+  flutter_riverpod: ^3.4.3
+  printing: ^5.0.1
+  pdf: ^3.11.0
+
+  # Firebase dependencies
+  firebase_core: ^5.1.0
+  firebase_auth: ^7.0.1
+  cloud_firestore: ^7.1.0
+  google_sign_in: ^7.2.0
+  material_ui: ^1.11.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  mocktail: ^1.0.4
+
+  flutter_lints: ^6.0.0
+
+  #iconos
+  flutter_launcher_icons: ^0.14.4
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    # Logos / imagenes
+    - assets/imgs/tourinvest.png
+    - assets/imgs/photo-1551135049-8a33b5883817.png
+    - assets/imgs/photo-1568489711036-9c94a7d5aea6.png
+
+
+flutter_launcher_icons:
+  android: true
+  web:
+    generate: true
+    image_path: "assets/imgs/tourinvest.png"
+  image_path: "assets/imgs/tourinvest.png"

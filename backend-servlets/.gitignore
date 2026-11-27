@@ -1,6 +1,0 @@
-target/
-*.class
-*.war
-.classpath
-.project
-.settings/

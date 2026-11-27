@@ -1,47 +1,50 @@
-# Target directories (build outputs)
-target/
-**/target/
-*.class
-
-# Python
-__pycache__/
-*.pyc
-.venv/
-venv/
-
-# Secretos / configuracion local (NUNCA versionar)
-# .env contiene DB_PASSWORD y JWT_SECRET reales.
+# Secretos y configuración local
 .env
-.env.local
-*.env
+.env.*
 !.env.example
-backend-servlets/src/main/resources/application-local.properties
-application-local.properties
+*-firebase-adminsdk-*.json
+firebase-adminsdk*.json
+serviceAccount*.json
+service-account*.json
+*service-account*.json
+android/app/google-services.json
+android/key.properties
+*.jks
+*.keystore
+*.pem
+*.p12
+/firestore.rules
 
-# Logs de produccion (access_log, tourinvest-backend.log)
-logs/
+# Flutter / Dart
+build/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+*.apk
+*.aab
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Firebase CLI local files and logs
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
 *.log
 
-# IDE / Editor
+# Node dependencies, if needed for future tooling
+node_modules/
+
+# Guía de arranque local
+/STARTUP.md
+
+# IDE and operating system files
 .idea/
-*.iml
 .vscode/
-
-# Postman
-# - newman-report/  : reportes de ejecucion (se regeneran)
-# - postman/, .postman/ : "Local View" de la extension de VS Code. Son archivos
-#   AUTO-GENERADOS y especificos de cada maquina (contienen el UUID del
-#   workspace y el orden de las capturas). Ademas la extension captura
-#   automaticamente las peticiones que se hacen en la app, asi que en cualquier
-#   momento podrian quedar escritos tokens JWT reales (Authorization: Bearer).
-#   La coleccion que si se versiona es tourinvest_postman_collection.json +
-#   tourinvest_postman_environment.json (sus variables token_* van vacias a
-#   proposito: Postman las rellena al ejecutar el login).
-newman-report/
-/postman/
-/.postman/
-
-# OS
+*.iml
 .DS_Store
 Thumbs.db
-

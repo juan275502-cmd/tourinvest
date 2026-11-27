@@ -1,0 +1,25 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "tourinvest-8fde8",
+          "appId": "1:739247012267:android:5b9c66408cd9991635faee",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "tourinvest-8fde8",
+          "configurations": {
+            "android": "1:739247012267:android:5b9c66408cd9991635faee",
+            "web": "1:739247012267:web:090f86e66d6e437235faee"
+          }
+        }
+      }
+    }
+  }
+}
