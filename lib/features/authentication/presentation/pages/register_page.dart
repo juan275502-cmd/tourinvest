@@ -144,7 +144,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                       if (!context.mounted) return;
                       final currentAuthState = ref.read(authStateProvider);
                       if (currentAuthState.user != null) {
-                        context.go('/inversionista');
+                        context.go('/seleccionar-rol');
                       }
                     }
                   },

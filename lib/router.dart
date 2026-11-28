@@ -11,6 +11,7 @@ import 'package:tourinvest/features/authentication/presentation/pages/login_page
 import 'package:tourinvest/features/authentication/presentation/pages/landing_page.dart';
 import 'package:tourinvest/features/authentication/presentation/pages/recover_page.dart';
 import 'package:tourinvest/features/authentication/presentation/pages/register_page.dart';
+import 'package:tourinvest/features/authentication/presentation/pages/role_selection_page.dart';
 import 'package:tourinvest/features/authentication/presentation/state/auth_notifier.dart';
 import 'package:tourinvest/features/empresas/presentation/pages/empresas_pages.dart';
 import 'package:tourinvest/features/inversionista/presentation/pages/inversionista_home_page.dart';
@@ -20,8 +21,7 @@ import 'package:tourinvest/features/inversionista/presentation/pages/inversionis
 /// Reglas de negocio (igual que antes, reexportadas para no perder el
 /// comportamiento actual):
 /// - Sin sesión: cualquier ruta protegida (incluido `/dashboard`) lleva a `/login`.
-/// - Con sesión: las rutas públicas de autenticación (`/login`, `/registro`,
-///   `/recuperar`) llevan al inicio de su rol.
+/// - Con sesión: las rutas públicas de autenticación llevan al selector de rol.
 /// - Con sesión: si la ruta solicitada pertenece a otro rol, se redirige al
 ///   inicio del rol del usuario.
 String? redirectForRole(Ref ref, GoRouterState state) {
@@ -35,10 +35,11 @@ String? redirectForRole(Ref ref, GoRouterState state) {
   }
 
   if (isPublic) {
-    return RoleNavigation.homeRouteForRole(
-      auth.rol,
-      canVerifyRoles: auth.canVerifyRoles,
-    );
+    return '/seleccionar-rol';
+  }
+
+  if (location == '/seleccionar-rol') {
+    return null;
   }
 
   if (location == '/verificar-roles') {
@@ -91,6 +92,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/recuperar',
         name: 'recuperar',
         builder: (context, state) => const RecoverPage(),
+      ),
+      GoRoute(
+        path: '/seleccionar-rol',
+        name: 'seleccionarRol',
+        builder: (context, state) => const RoleSelectionPage(),
       ),
 
       // ---- Dashboard / home global ----

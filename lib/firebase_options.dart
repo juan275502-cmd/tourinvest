@@ -51,14 +51,13 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions web = FirebaseOptions(
     apiKey: 'AIzaSyCMVC2y4zS9U6YajJU1gjmREIgC9UETlnM',
-    appId: '1:739247012267:web:090f86e66d6e437235faee',
+    appId: '1:739247012267:web:16555c4d4b97cba035faee',
     messagingSenderId: '739247012267',
     projectId: 'tourinvest-8fde8',
     authDomain: 'tourinvest-8fde8.firebaseapp.com',
     storageBucket: 'tourinvest-8fde8.firebasestorage.app',
-    measurementId: 'G-TCK7FSTTQW',
+    measurementId: 'G-N3C1G8WYR9',
   );
-
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyCKbQFwZbyaWMRrYTeWaTMhMVrTbJM3oHs',
     appId: '1:739247012267:android:5b9c66408cd9991635faee',

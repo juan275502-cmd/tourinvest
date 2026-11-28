@@ -40,7 +40,7 @@ ui-debug.log
 node_modules/
 
 # Guía de arranque local
-/STARTUP.md
+STARTUP.md
 
 # IDE and operating system files
 .idea/
@@ -48,3 +48,6 @@ node_modules/
 *.iml
 .DS_Store
 Thumbs.db
+
+
+STARTUP.md

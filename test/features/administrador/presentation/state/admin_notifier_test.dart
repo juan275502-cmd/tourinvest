@@ -112,7 +112,7 @@ void main() {
       when(() => repository.getUsuarios())
           .thenAnswer((_) async => Either.right([usuario]));
 
-      
+
       await notifier.cargarUsuarios();
       await Future<void>.delayed(Duration.zero);
       verify(() => repository.getUsuarios()).called(1);

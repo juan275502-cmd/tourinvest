@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:tourinvest/core/navigation/role_navigation.dart';
 import 'package:tourinvest/core/theme/app_theme.dart';
 import 'package:tourinvest/core/utils/validators.dart';
 import 'package:tourinvest/features/authentication/presentation/state/auth_notifier.dart';
@@ -197,11 +196,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                               // y usar el usuario verificado
                               if (context.mounted &&
                                   ref.read(authStateProvider).user != null) {
-                                context.go(
-                                  RoleNavigation.homeRouteForRole(
-                                    ref.read(authStateProvider).rol,
-                                  ),
-                                );
+                                context.go('/seleccionar-rol');
                               }
                             }
                           },
