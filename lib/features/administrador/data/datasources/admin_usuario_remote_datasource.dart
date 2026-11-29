@@ -164,9 +164,9 @@ class AdminUsuarioRemoteDatasourceImpl implements AdminUsuarioRemoteDatasource {
     String description,
   ) async {
     await _firestore.collection('auditorias').add({
-      'action': action,
+      'accion': action,
       'subjectId': subjectId,
-      'description': description,
+      'descripcion': description,
       'actorUid': FirebaseAuth.instance.currentUser?.uid,
       'actorEmail': FirebaseAuth.instance.currentUser?.email,
       'createdAt': FieldValue.serverTimestamp(),

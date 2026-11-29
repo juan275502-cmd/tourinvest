@@ -332,7 +332,7 @@ class _AnalistaReportesPageState extends ConsumerState<AnalistaReportesPage> {
                             color: company.variacionPorcentual >= 0
                                 ? AppColors.success
                                 : AppColors.error,
-                            backgroundColor: AppColors.background,
+                            backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -397,9 +397,9 @@ class _AnalistaReportesPageState extends ConsumerState<AnalistaReportesPage> {
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             'Relación entre el activo corriente y el pasivo corriente de una empresa.',
-            style: TextStyle(fontSize: 12, color: AppColors.textoSecundario),
+            style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 8),
           TextField(
@@ -480,15 +480,15 @@ class _AnalistaReportesPageState extends ConsumerState<AnalistaReportesPage> {
                         color: state.indicador!.valor >= 1
                             ? AppColors.success
                             : AppColors.error,
-                        backgroundColor: AppColors.background,
+                        backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
                       ),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
+                    Text(
                       'Referencia: 1.0 equivale a equilibrio entre activos y pasivos corrientes.',
                       style: TextStyle(
                         fontSize: 12,
-                        color: AppColors.textoSecundario,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -639,9 +639,9 @@ class _AnalistaReportesPageState extends ConsumerState<AnalistaReportesPage> {
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'El analista emite la recomendación (Comprar / Observar / Vender); la decisión y la inversión las toma el inversionista desde Empresas. Esta sección es informativa y no ejecuta compras.',
-            style: TextStyle(fontSize: 12, color: AppColors.textoSecundario),
+            style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 8),
           const Card(

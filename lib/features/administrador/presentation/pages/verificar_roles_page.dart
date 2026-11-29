@@ -56,8 +56,26 @@ class _VerificarRolesPageState extends ConsumerState<VerificarRolesPage> {
         builder: (context, snapshot) {
           if (snapshot.hasError) {
             return Center(
-              child: Text(
-                'No se pudieron consultar los roles: ${snapshot.error}',
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 520),
+                child: Card(
+                  margin: const EdgeInsets.all(20),
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.error_outline, size: 40, color: Theme.of(context).colorScheme.error),
+                        const SizedBox(height: 12),
+                        Text('No se pudieron consultar los roles', style: Theme.of(context).textTheme.titleMedium),
+                        const SizedBox(height: 8),
+                        Text('${snapshot.error}', textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyMedium),
+                        const SizedBox(height: 16),
+                        FilledButton.icon(onPressed: _refresh, icon: const Icon(Icons.refresh), label: const Text('Reintentar')),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             );
           }
@@ -66,15 +84,33 @@ class _VerificarRolesPageState extends ConsumerState<VerificarRolesPage> {
           }
           final users = snapshot.data!;
           if (users.isEmpty) {
-            return const Center(child: Text('No hay roles registrados.'));
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.people_outline, size: 52, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                  const SizedBox(height: 12),
+                  Text('No hay roles registrados', style: Theme.of(context).textTheme.titleMedium),
+                ],
+              ),
+            );
           }
           return RefreshIndicator(
             onRefresh: _refresh,
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(20),
               children: [
-                const Text(
-                  'Consulta de solo lectura. La autorización se valida con Firebase Authentication.',
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      children: [
+                        Icon(Icons.verified_user_outlined, color: Theme.of(context).colorScheme.primary),
+                        const SizedBox(width: 12),
+                        Expanded(child: Text('Consulta de solo lectura. La autorización se valida con Firebase Authentication.', style: Theme.of(context).textTheme.bodyMedium)),
+                      ],
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 12),
                 SingleChildScrollView(

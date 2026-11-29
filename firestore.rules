@@ -6,22 +6,80 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function isOwner(uid) {
-      return signedIn() && request.auth.uid == uid;
+    function userPath(uid) {
+      return /databases/$(database)/documents/usuarios/$(uid);
+    }
+
+    function hasUserDoc(uid) {
+      return signedIn() && exists(userPath(uid));
+    }
+
+    function isSuspended(uid) {
+      return hasUserDoc(uid)
+        && (get(userPath(uid)).data.estado in ['suspendido', 'Suspendido', 'SUSPENDIDO']);
+    }
+
+    function hasAdminClaim() {
+      return signedIn()
+        && (request.auth.token.admin == true || request.auth.token.role == 'admin');
+    }
+
+    function isDocAdmin() {
+      return hasUserDoc(request.auth.uid)
+        && !isSuspended(request.auth.uid)
+        && (get(userPath(request.auth.uid)).data.rol in [
+          'Administrador', 'ADMINISTRADOR', 'administrador',
+          'Admin', 'ADMIN', 'admin'
+        ]);
     }
 
     function isAdmin() {
-      return signedIn() && request.auth.token.admin == true;
+      return signedIn()
+        && hasUserDoc(request.auth.uid)
+        && !isSuspended(request.auth.uid)
+        && (hasAdminClaim() || isDocAdmin());
+    }
+
+    function canVerifyRoles() {
+      return signedIn()
+        && request.auth.token.roleVerifier == true
+        && !isSuspended(request.auth.uid);
+    }
+
+    function owns(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function isActive(uid) {
+      return hasUserDoc(uid) && !isSuspended(uid);
+    }
+
+    function activeUser() {
+      return signedIn() && isActive(request.auth.uid);
+    }
+
+    function isOwner(uid) {
+      return owns(uid) && isActive(uid);
     }
 
     match /usuarios/{uid} {
-      allow read: if isOwner(uid) || isAdmin();
-      // A self-created account starts as an investor. Client writes cannot
-      // grant analyst/admin access.
-      allow create: if isOwner(uid)
-        && request.resource.data.rol == 'Inversionista';
-      allow update: if isAdmin() || (isOwner(uid)
-        && request.resource.data.rol == resource.data.rol);
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+
+      allow create: if isAdmin() || (
+        owns(uid)
+        && request.resource.data.rol == 'Inversionista'
+        && request.resource.data.estado == 'activo'
+      );
+
+      allow update: if isAdmin() || (
+        isOwner(uid)
+        && request.resource.data.rol == resource.data.rol
+        && request.resource.data.estado == resource.data.estado
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['nombre1', 'apellido1', 'cedula', 'fechaNacimiento', 'fotoUrl', 'actualizadoEn'])
+      );
+
       allow delete: if isAdmin();
 
       match /{subcollection}/{documentId} {
@@ -30,23 +88,37 @@ service cloud.firestore {
     }
 
     match /roles/{uid} {
-      allow read: if isOwner(uid) || isAdmin();
-      allow create: if isOwner(uid)
-        && request.resource.data.rol == 'Inversionista';
+      allow get, list: if isAdmin() || canVerifyRoles();
+
+      allow create: if isAdmin() || (
+        isOwner(uid)
+        && get(userPath(uid)).data.rol == 'Inversionista'
+        && request.resource.data.keys().hasOnly(['nombre1', 'correo', 'rol', 'estado'])
+        && request.resource.data.rol == 'Inversionista'
+        && request.resource.data.correo == get(userPath(uid)).data.correo
+        && request.resource.data.estado == 'activo'
+      );
+
       allow update, delete: if isAdmin();
     }
 
-    // Authenticated users can browse companies; only trusted admins manage them.
     match /empresas/{empresaId} {
-      allow read: if signedIn();
-      allow write: if isAdmin();
+      allow read: if activeUser();
+      allow create, update, delete: if isAdmin();
     }
 
     match /auditorias/{auditId} {
-      allow create: if signedIn()
-        && request.resource.data.actorUid == request.auth.uid;
       allow read: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.actorUid == request.auth.uid
+        && request.resource.data.keys().hasAll(['actorUid', 'accion'])
+        && request.resource.data.accion is string
+        && request.resource.data.accion.size() > 0;
       allow update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

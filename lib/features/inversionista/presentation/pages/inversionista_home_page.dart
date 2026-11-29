@@ -345,7 +345,7 @@ class _InversionistaHomePageState extends ConsumerState<InversionistaHomePage> {
                                       .clamp(0, 1)
                                       .toDouble()
                                 : 0,
-                            backgroundColor: AppColors.background,
+                            backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
                             color: AppColors.success,
                           ),
                         ),
@@ -362,6 +362,7 @@ class _InversionistaHomePageState extends ConsumerState<InversionistaHomePage> {
                                 .toList(),
                             colors: PortfolioChartPainter.palette,
                             donut: _portfolioChartType == 'Anillo',
+                            axisColor: Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ),
@@ -807,6 +808,7 @@ class PortfolioChartPainter extends CustomPainter {
     required this.values,
     required this.colors,
     required this.donut,
+    required this.axisColor,
   });
 
   static const palette = [
@@ -820,6 +822,7 @@ class PortfolioChartPainter extends CustomPainter {
   final List<double> values;
   final List<Color> colors;
   final bool donut;
+  final Color axisColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -856,7 +859,7 @@ class PortfolioChartPainter extends CustomPainter {
         top = 18.0,
         bottom = size.height - 18;
     final axis = Paint()
-      ..color = AppColors.textoSecundario.withValues(alpha: .55)
+      ..color = axisColor.withValues(alpha: .7)
       ..strokeWidth = 1;
     canvas.drawLine(Offset(left, bottom), Offset(right, bottom), axis);
     if (positive.length == 1) {
@@ -891,5 +894,7 @@ class PortfolioChartPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant PortfolioChartPainter oldDelegate) =>
-      oldDelegate.values != values || oldDelegate.donut != donut;
+      oldDelegate.values != values ||
+      oldDelegate.donut != donut ||
+      oldDelegate.axisColor != axisColor;
 }

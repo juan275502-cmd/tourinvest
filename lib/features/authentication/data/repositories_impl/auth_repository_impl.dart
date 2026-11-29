@@ -32,7 +32,7 @@ class AuthRepositoryImpl implements AuthRepository {
       final user = await _remote.loadCurrentUser() ?? _remote.currentUser!;
       await _saveSession(user.id, user);
       return Either.right(user);
-    } on Exception catch (e) {
+    } catch (e) {
       return Either.left(ServerFailure(message: e.toString()));
     }
   }
@@ -100,7 +100,7 @@ class AuthRepositoryImpl implements AuthRepository {
       final user = await _remote.loadCurrentUser();
       if (user != null) await _saveSession(user.id, user);
       return Either.right(null);
-    } on Exception catch (e) {
+    } catch (e) {
       return Either.left(ServerFailure(message: e.toString()));
     }
   }
@@ -110,7 +110,7 @@ class AuthRepositoryImpl implements AuthRepository {
     try {
       final mensaje = await _remote.recoverPassword(email);
       return Either.right(mensaje);
-    } on Exception catch (e) {
+    } catch (e) {
       return Either.left(ServerFailure(message: e.toString()));
     }
   }

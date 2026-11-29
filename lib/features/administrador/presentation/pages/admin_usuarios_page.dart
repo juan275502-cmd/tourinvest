@@ -188,9 +188,9 @@ class _AdminUsuariosPageState extends ConsumerState<AdminUsuariosPage> {
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
-            const Text(
+            Text(
               'Gestión, acceso y trazabilidad',
-              style: TextStyle(fontSize: 12, color: AppColors.textoSecundario),
+              style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 12),
             Row(
@@ -288,9 +288,9 @@ class _AdminUsuariosPageState extends ConsumerState<AdminUsuariosPage> {
                 ),
               ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Un usuario con datos asociados (portafolios, alertas o reportes) no se puede eliminar: suspensionelo.',
-              style: TextStyle(fontSize: 12, color: AppColors.textoSecundario),
+              style: Theme.of(context).textTheme.bodySmall,
             ),
             if (state.actionMessage != null) ...[
               const SizedBox(height: 8),

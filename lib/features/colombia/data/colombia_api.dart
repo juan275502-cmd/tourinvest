@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Cliente de solo lectura para los datos públicos de API Colombia.
 /// TourInvest guarda sus datos de negocio en Firebase; este cliente se usa
@@ -18,6 +19,13 @@ final class ColombiaApi {
   static final Map<int, Future<List<Map<String, dynamic>>>> _citiesCache = {};
   static final Map<int, Future<List<Map<String, dynamic>>>> _attractionsCache =
       {};
+
+  @visibleForTesting
+  static void resetCache() {
+    _departmentsCache = null;
+    _citiesCache.clear();
+    _attractionsCache.clear();
+  }
 
   Future<List<Map<String, dynamic>>> departments() async {
     final cached = _departmentsCache;

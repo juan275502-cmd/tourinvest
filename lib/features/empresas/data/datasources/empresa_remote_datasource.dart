@@ -107,16 +107,12 @@ class EmpresaRemoteDatasourceImpl implements EmpresaRemoteDatasource {
       );
     }
     final firestore = FirebaseFirestore.instance;
-    await firestore.collection('empresas').doc(id).delete();
     final user = FirebaseAuth.instance.currentUser;
-    await firestore.collection('auditorias').add({
-      'action': 'empresa_eliminada',
-      'subjectId': id,
-      'description': 'Se eliminó la empresa $simbolo',
-      'actorUid': user?.uid,
-      'actorEmail': user?.email,
-      'createdAt': FieldValue.serverTimestamp(),
-    });
+    if (user == null) {
+      throw StateError('No hay un usuario autenticado.');
+    }
+    await firestore.collection('empresas').doc(id).delete();
+    await _audit('empresa_eliminada', id, 'Se eliminó la empresa $simbolo');
   }
 
   Future<bool> _hasReferences(String simbolo) async {
@@ -142,12 +138,15 @@ class EmpresaRemoteDatasourceImpl implements EmpresaRemoteDatasource {
     String description,
   ) async {
     final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      throw StateError('No hay un usuario autenticado.');
+    }
     await FirebaseFirestore.instance.collection('auditorias').add({
-      'action': action,
+      'accion': action,
       'subjectId': subjectId,
-      'description': description,
-      'actorUid': user?.uid,
-      'actorEmail': user?.email,
+      'descripcion': description,
+      'actorUid': user.uid,
+      'actorEmail': user.email,
       'createdAt': FieldValue.serverTimestamp(),
     });
   }

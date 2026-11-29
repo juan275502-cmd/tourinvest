@@ -121,19 +121,23 @@ class AuthNotifier extends Notifier<AuthState> {
       (_) => state = state.copyWith(
         isLoading: false,
         user: _authRepository.currentUser,
-        error: null,
+        clearError: true,
       ),
     );
   }
 
   Future<void> recoverPassword(String email) async {
-    state = state.copyWith(isLoading: true, error: null, recoverMessage: null);
+    state = state.copyWith(
+      isLoading: true,
+      clearError: true,
+      clearRecoverMessage: true,
+    );
     final result = await _authRepository.recoverPassword(email.trim());
     result.fold(
       (failure) => state = state.copyWith(isLoading: false, error: failure),
       (mensaje) => state = state.copyWith(
         isLoading: false,
-        error: null,
+        clearError: true,
         recoverMessage: mensaje,
       ),
     );

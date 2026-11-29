@@ -36,16 +36,57 @@ class _EmpresasListPageState extends ConsumerState<EmpresasListPage> {
                     ref.read(empresaNotifierProvider.notifier).cargarEmpresas(),
               )
             : state.empresas.isEmpty
-            ? const Center(child: Text('Sin empresas disponibles.'))
-            : ListView.builder(
+            ? _EmptyCompaniesState()
+            : ListView.separated(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
                 itemCount: state.empresas.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 8),
                 itemBuilder: (_, i) {
                   final company = state.empresas[i];
-                  return ListTile(
-                    title: Text(company.nombre),
-                    subtitle: Text('${company.simbolo} · ${company.sector}'),
-                    trailing: Text('\$${company.precio.toStringAsFixed(2)}'),
-                    onTap: () => context.push('/empresas/${company.id}'),
+                  final colors = Theme.of(context).colorScheme;
+                  return Card(
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 8,
+                      ),
+                      leading: CircleAvatar(
+                        backgroundColor: colors.primary.withValues(alpha: .12),
+                        child: Text(
+                          company.simbolo.isEmpty
+                              ? 'E'
+                              : company.simbolo.substring(0, 1).toUpperCase(),
+                          style: TextStyle(
+                            color: colors.primary,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      title: Text(
+                        company.nombre,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      subtitle: Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text('${company.simbolo} · ${company.sector}'),
+                      ),
+                      trailing: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            '\$${company.precio.toStringAsFixed(2)}',
+                            style: const TextStyle(fontWeight: FontWeight.w800),
+                          ),
+                          Icon(
+                            Icons.chevron_right,
+                            color: colors.onSurfaceVariant,
+                            size: 18,
+                          ),
+                        ],
+                      ),
+                      onTap: () => context.push('/empresas/${company.id}'),
+                    ),
                   );
                 },
               ),
@@ -104,26 +145,88 @@ class _EmpresaDetallePageState extends ConsumerState<EmpresaDetallePage> {
     );
   }
 
-  Widget _detalle(BuildContext context, Empresa company) => Padding(
-    padding: const EdgeInsets.all(24),
+  Widget _detalle(
+    BuildContext context,
+    Empresa company,
+  ) => SingleChildScrollView(
+    padding: const EdgeInsets.all(20),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          company.nombre,
-          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(22),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  company.nombre,
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  '${company.simbolo} · ${company.sector} · ${company.pais}',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const Divider(height: 28),
+                Text(
+                  'Precio de referencia',
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '\$${company.precio.toStringAsFixed(2)}',
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Variación: ${company.variacionPorcentual.toStringAsFixed(2)}%',
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+              ],
+            ),
+          ),
         ),
-        const SizedBox(height: 8),
-        Text('${company.simbolo} · ${company.sector} · ${company.pais}'),
         const SizedBox(height: 16),
-        Text('Precio de referencia: \$${company.precio.toStringAsFixed(2)}'),
-        Text('Variación: ${company.variacionPorcentual.toStringAsFixed(2)}%'),
-        const SizedBox(height: 24),
-        ElevatedButton(
+        OutlinedButton.icon(
           onPressed: () => context.pop(),
-          child: const Text('Volver'),
+          icon: const Icon(Icons.arrow_back),
+          label: const Text('Volver'),
         ),
       ],
     ),
   );
+}
+
+class _EmptyCompaniesState extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.business_outlined,
+              size: 56,
+              color: colors.onSurfaceVariant,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'Sin empresas disponibles',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Cuando haya empresas registradas, aparecerán en esta sección.',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

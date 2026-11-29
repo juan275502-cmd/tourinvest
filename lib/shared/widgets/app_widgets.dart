@@ -30,6 +30,7 @@ class AppTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return TextFormField(
       controller: controller,
       obscureText: obscureText,
@@ -37,10 +38,21 @@ class AppTextField extends StatelessWidget {
       validator: validator,
       onChanged: onChanged,
       enabled: enabled,
+      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+        color: colors.onSurface,
+      ),
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
-        prefixIcon: prefixIcon != null ? Icon(prefixIcon, size: 20) : null,
+        labelStyle: TextStyle(color: colors.onSurfaceVariant, fontWeight: FontWeight.w500),
+        floatingLabelStyle: TextStyle(
+          color: colors.primary,
+          fontWeight: FontWeight.w600,
+        ),
+        hintStyle: TextStyle(color: colors.onSurfaceVariant.withValues(alpha: .9)),
+        prefixIcon: prefixIcon != null
+            ? Icon(prefixIcon, size: 20, color: colors.onSurfaceVariant)
+            : null,
         suffixIcon: suffixIcon,
       ),
     );
@@ -55,21 +67,31 @@ class AppButton extends StatelessWidget {
     required this.onPressed,
     this.isLoading = false,
     this.enabled = true,
-    required Color color,
+    required this.color,
   });
 
   final String text;
   final VoidCallback? onPressed;
   final bool isLoading;
   final bool enabled;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
     final effectiveOnPressed = (enabled && !isLoading) ? onPressed : null;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return ElevatedButton(
       onPressed: effectiveOnPressed,
       style: ElevatedButton.styleFrom(
-        minimumSize: const Size(double.infinity, 50),
+        backgroundColor: color,
+        foregroundColor: Colors.white,
+        disabledBackgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+        disabledForegroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
+        minimumSize: const Size(double.infinity, 52),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        elevation: isDark ? 0 : 1,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
       ),
       child: isLoading
           ? const SizedBox(
@@ -108,12 +130,18 @@ class AppErrorMessage extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.error_outline, color: AppColors.error, size: 48),
+          Icon(Icons.error_outline, color: Theme.of(context).colorScheme.error, size: 44),
           const SizedBox(height: 16),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.error, fontSize: 14),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Text(
+              message,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.error,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
           if (onRetry != null) ...[
             const SizedBox(height: 16),
@@ -149,69 +177,98 @@ class DashboardSidebar extends StatelessWidget {
   final List<Widget> extraItems;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: 248,
-    color: AppColors.primary,
-    child: Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(18, 24, 12, 20),
-          child: Row(
-            children: [
-              ClipOval(
-                child: Image.asset(
-                  'assets/imgs/tourinvest.png',
-                  width: 40,
-                  height: 40,
-                  fit: BoxFit.cover,
-                ),
-              ),
-              const SizedBox(width: 12),
-              const Expanded(
-                child: Text(
-                  'TourInvest',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 20,
-                  ),
-                ),
-              ),
-            ],
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final sidebarColor = isDark
+        ? const Color(0xFF101D2B)
+        : AppColors.primary;
+
+    return Container(
+      width: 248,
+      decoration: BoxDecoration(
+        color: sidebarColor,
+        border: Border(
+          right: BorderSide(
+            color: Colors.white.withValues(alpha: .08),
           ),
         ),
-        const Divider(color: Colors.white24, height: 1),
-        const SizedBox(height: 8),
-        for (var i = 0; i < titles.length; i++)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-            child: ListTile(
-              dense: true,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
+      ),
+      child: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 18, 12, 18),
+              child: Row(
+                children: [
+                  ClipOval(
+                    child: Image.asset(
+                      'assets/imgs/tourinvest.png',
+                      width: 40,
+                      height: 40,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  const Expanded(
+                    child: Text(
+                      'TourInvest',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 20,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              selected: selectedIndex == i,
-              selectedTileColor: Colors.white.withValues(alpha: .16),
+            ),
+            const Divider(color: Colors.white24, height: 1),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                children: [
+                  for (var i = 0; i < titles.length && i < icons.length; i++)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 2,
+                      ),
+                      child: ListTile(
+                        dense: true,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(9),
+                        ),
+                        selected: selectedIndex == i,
+                        selectedTileColor: Colors.white.withValues(alpha: .17),
+                        iconColor: Colors.white70,
+                        textColor: Colors.white,
+                        selectedColor: Colors.white,
+                        leading: Icon(icons[i]),
+                        title: Text(
+                          titles[i],
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                        ),
+                        onTap: () => onSelected(i),
+                      ),
+                    ),
+                  ...extraItems,
+                ],
+              ),
+            ),
+            const Divider(color: Colors.white24, height: 1),
+            ListTile(
               iconColor: Colors.white70,
               textColor: Colors.white,
-              selectedColor: Colors.white,
-              leading: Icon(icons[i]),
-              title: Text(titles[i]),
-              onTap: () => onSelected(i),
+              leading: const Icon(Icons.logout),
+              title: const Text('Cerrar sesión'),
+              onTap: onLogout,
             ),
-          ),
-        ...extraItems,
-        const Spacer(),
-        const Divider(color: Colors.white24, height: 1),
-        ListTile(
-          iconColor: Colors.white70,
-          textColor: Colors.white,
-          leading: const Icon(Icons.logout),
-          title: const Text('Cerrar sesión'),
-          onTap: onLogout,
+            const SizedBox(height: 6),
+          ],
         ),
-        const SizedBox(height: 8),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
