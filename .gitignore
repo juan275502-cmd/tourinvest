@@ -13,7 +13,6 @@ android/key.properties
 *.keystore
 *.pem
 *.p12
-/firestore.rules
 
 # Flutter / Dart
 build/

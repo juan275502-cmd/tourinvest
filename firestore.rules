@@ -1,0 +1,52 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.admin == true;
+    }
+
+    match /usuarios/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      // A self-created account starts as an investor. Client writes cannot
+      // grant analyst/admin access.
+      allow create: if isOwner(uid)
+        && request.resource.data.rol == 'Inversionista';
+      allow update: if isAdmin() || (isOwner(uid)
+        && request.resource.data.rol == resource.data.rol);
+      allow delete: if isAdmin();
+
+      match /{subcollection}/{documentId} {
+        allow read, write: if isOwner(uid) || isAdmin();
+      }
+    }
+
+    match /roles/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid)
+        && request.resource.data.rol == 'Inversionista';
+      allow update, delete: if isAdmin();
+    }
+
+    // Authenticated users can browse companies; only trusted admins manage them.
+    match /empresas/{empresaId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    match /auditorias/{auditId} {
+      allow create: if signedIn()
+        && request.resource.data.actorUid == request.auth.uid;
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+  }
+}
