@@ -61,16 +61,18 @@ void main() {
       },
     );
 
-    test('cuenta suspendida (StateError) hoy se propaga', () async {
+    test('cuenta suspendida devuelve UnauthorizedFailure', () async {
       when(() => remote.signInWithEmailAndPassword(any(), any()))
           .thenAnswer((_) async => 'uid-1');
       when(() => remote.loadCurrentUser())
           .thenThrow(StateError('La cuenta está suspendida.'));
 
-      expect(
-        () => repository.login('a@b.com', 'pw'),
-        throwsA(isA<StateError>()),
-      );
+      final result = await repository.login('a@b.com', 'pw');
+
+      expect(result.isLeft, isTrue);
+      expect(result.fold((failure) => failure, (_) => null),
+          isA<UnauthorizedFailure>());
+      expect(repository.isAuthenticated, isFalse);
     });
   });
 

@@ -32,6 +32,8 @@ class AuthRepositoryImpl implements AuthRepository {
       final user = await _remote.loadCurrentUser() ?? _remote.currentUser!;
       await _saveSession(user.id, user);
       return Either.right(user);
+    } on StateError catch (e) {
+      return Either.left(UnauthorizedFailure(message: e.message.toString()));
     } catch (e) {
       return Either.left(ServerFailure(message: e.toString()));
     }

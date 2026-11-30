@@ -92,7 +92,9 @@ void main() {
       await notifier.cancelarAlerta('1');
       await Future<void>.delayed(Duration.zero);
 
-      expect(notifier.state.alertas, isEmpty);
+      expect(notifier.state.alertas, hasLength(1));
+      expect(notifier.state.alertas.single.activa, isFalse);
+      expect(notifier.state.alertas.single.tipo, 'Cancelada');
       expect(notifier.state.cancelMessage, 'Alerta cancelada');
     });
 

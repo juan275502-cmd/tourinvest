@@ -54,9 +54,6 @@ class _AnalistaReportesPageState extends ConsumerState<AnalistaReportesPage> {
     _seccion = widget.initialSection.clamp(0, _titulos.length - 1).toInt();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (WidgetsBinding.instance.runtimeType.toString().contains('Test')) {
-        return;
-      }
       ref.read(analistaNotifierProvider.notifier).cargarReportes();
       ref.read(analistaNotifierProvider.notifier).cargarIndicadores();
       ref.read(empresaNotifierProvider.notifier).cargarEmpresas();
@@ -75,12 +72,7 @@ class _AnalistaReportesPageState extends ConsumerState<AnalistaReportesPage> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(analistaStateProvider);
-    EmpresaState empresasState;
-    try {
-      empresasState = ref.watch(empresaStateProvider);
-    } catch (_) {
-      empresasState = const EmpresaState();
-    }
+    final empresasState = ref.watch(empresaStateProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -180,7 +172,9 @@ class _AnalistaReportesPageState extends ConsumerState<AnalistaReportesPage> {
                     _vistaReportes(context, ref, state, empresasState),
                     _vistaRecomendaciones(context, state),
                     _vistaColombia(context),
-                    _vistaConfiguracion(context, ref, state),
+                    _seccion == 5
+                        ? _vistaConfiguracion(context, ref, state)
+                        : const SizedBox.shrink(),
                   ],
                 ),
               ),

@@ -7,6 +7,7 @@ import 'package:tourinvest/features/inversionista/domain/entities/inversionista_
 import 'package:tourinvest/features/inversionista/domain/repositories/inversionista_repository.dart';
 import 'package:tourinvest/features/inversionista/presentation/pages/inversionista_home_page.dart';
 import 'package:tourinvest/features/inversionista/presentation/state/inversionista_notifier.dart';
+import 'package:tourinvest/features/authentication/presentation/state/auth_notifier.dart';
 
 class _NoOpInversionistaNotifier extends InversionistaNotifier {
   _NoOpInversionistaNotifier() : super(_FakeRepo() as InversionistaRepository);
@@ -77,6 +78,7 @@ void main() {
       ProviderScope(
         overrides: [
           inversionistaStateProvider.overrideWithValue(_state),
+          authStateProvider.overrideWithValue(const AuthState()),
           inversionistaNotifierProvider.overrideWith(
             () => _NoOpInversionistaNotifier(),
           ),
@@ -100,6 +102,7 @@ void main() {
           inversionistaStateProvider.overrideWithValue(
             const InversionistaState(),
           ),
+          authStateProvider.overrideWithValue(const AuthState()),
           inversionistaNotifierProvider.overrideWith(
             () => _NoOpInversionistaNotifier(),
           ),

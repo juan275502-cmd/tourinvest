@@ -47,9 +47,6 @@ class _AdminUsuariosPageState extends ConsumerState<AdminUsuariosPage> {
     _seccion = widget.initialSection.clamp(0, _titulos.length - 1).toInt();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (WidgetsBinding.instance.runtimeType.toString().contains('Test')) {
-        return;
-      }
       ref.read(adminNotifierProvider.notifier).cargarUsuarios();
       ref.read(empresaNotifierProvider.notifier).cargarEmpresas();
     });
@@ -142,8 +139,12 @@ class _AdminUsuariosPageState extends ConsumerState<AdminUsuariosPage> {
                     _vistaUsuarios(context, ref, state),
                     _vistaEmpresas(context, ref, empresasState),
                     _vistaRoles(context),
-                    _vistaAuditorias(context),
-                    _vistaConfiguracion(context, ref, state),
+                    _seccion == 3
+                        ? _vistaAuditorias(context)
+                        : const SizedBox.shrink(),
+                    _seccion == 4
+                        ? _vistaConfiguracion(context, ref, state)
+                        : const SizedBox.shrink(),
                     _vistaColombia(context),
                   ],
                 ),

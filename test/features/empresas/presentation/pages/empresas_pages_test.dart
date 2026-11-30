@@ -3,7 +3,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tourinvest/features/empresas/domain/entities/empresa.dart';
 import 'package:tourinvest/features/empresas/presentation/pages/empresas_pages.dart';
+import 'package:tourinvest/features/empresas/domain/repositories/empresa_repository.dart';
 import 'package:tourinvest/features/empresas/presentation/state/empresa_notifier.dart';
+
+class _FakeEmpresaRepository implements EmpresaRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+class _NoOpEmpresaNotifier extends EmpresaNotifier {
+  _NoOpEmpresaNotifier() : super(_FakeEmpresaRepository());
+  @override
+  Future<void> cargarEmpresas() async {}
+  @override
+  Future<void> cargarEmpresa(String id) async {}
+}
+
 
 const _empresas = [
   Empresa(
@@ -27,6 +42,7 @@ void main() {
           empresaStateProvider.overrideWithValue(
             const EmpresaState(empresas: _empresas),
           ),
+          empresaNotifierProvider.overrideWith(() => _NoOpEmpresaNotifier()),
         ],
         child: const MaterialApp(home: EmpresasListPage()),
       ),
@@ -46,6 +62,7 @@ void main() {
       ProviderScope(
         overrides: [
           empresaStateProvider.overrideWithValue(const EmpresaState()),
+          empresaNotifierProvider.overrideWith(() => _NoOpEmpresaNotifier()),
         ],
         child: const MaterialApp(home: EmpresasListPage()),
       ),
@@ -64,6 +81,7 @@ void main() {
           empresaStateProvider.overrideWithValue(
             EmpresaState(empresaSeleccionada: _empresas[0]),
           ),
+          empresaNotifierProvider.overrideWith(() => _NoOpEmpresaNotifier()),
         ],
         child: const MaterialApp(home: EmpresaDetallePage(id: 'e1')),
       ),
@@ -72,7 +90,8 @@ void main() {
 
     expect(find.text('Detalle empresa'), findsOneWidget);
     expect(find.text('GHL Hoteles'), findsOneWidget);
-    expect(find.text('Precio: \$3500.00'), findsOneWidget);
+    expect(find.text('Precio de referencia'), findsOneWidget);
+    expect(find.text('\$3500.00'), findsOneWidget);
     expect(find.text('Variación: 2.50%'), findsOneWidget);
   });
 }

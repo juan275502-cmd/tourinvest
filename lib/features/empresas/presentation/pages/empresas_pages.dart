@@ -215,7 +215,7 @@ class _EmptyCompaniesState extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'Sin empresas disponibles',
+              'Sin empresas disponibles.',
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 4),

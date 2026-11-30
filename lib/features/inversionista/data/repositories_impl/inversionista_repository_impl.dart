@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:tourinvest/core/errors/either.dart';
 import 'package:tourinvest/core/errors/failure.dart';
@@ -14,6 +15,28 @@ class InversionistaRepositoryImpl implements InversionistaRepository {
   final InversionistaRemoteDatasource _remote;
 
   Failure _mapError(Object error) {
+    if (error is DioException) {
+      final statusCode = error.response?.statusCode;
+      final data = error.response?.data;
+      var message = error.message ?? 'No fue posible completar la operación.';
+      if (data is Map<String, dynamic>) {
+        final responseMessage = data['mensaje'] ?? data['message'] ?? data['error'];
+        if (responseMessage is String && responseMessage.trim().isNotEmpty) {
+          message = responseMessage;
+        }
+      }
+      if (statusCode == 404) {
+        return NotFoundFailure(message: message, statusCode: statusCode);
+      }
+      if (statusCode == 401 || statusCode == 403) {
+        return UnauthorizedFailure(message: message, statusCode: statusCode);
+      }
+      if (statusCode == 400 || statusCode == 422) {
+        return ValidationFailure(message: message, statusCode: statusCode);
+      }
+      if (statusCode == null) return NetworkFailure(message: message);
+      return ServerFailure(message: message, statusCode: statusCode);
+    }
     if (error is FirebaseException && error.code == 'permission-denied') {
       return const UnauthorizedFailure(
         message: 'Inicia sesión para usar tu portafolio.',

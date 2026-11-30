@@ -58,7 +58,7 @@ class _LandingPageState extends State<LandingPage> {
             elevation: 0,
             backgroundColor: _cream.withValues(alpha: .97),
             surfaceTintColor: _cream,
-            titleSpacing: 18,
+            titleSpacing: 8,
             title: InkWell(
               onTap: () => Scrollable.ensureVisible(
                 context,
@@ -71,19 +71,22 @@ class _LandingPageState extends State<LandingPage> {
                     borderRadius: BorderRadius.circular(10),
                     child: Image.asset(
                       'assets/imgs/tourinvest.png',
-                      width: 40,
-                      height: 40,
+                      width: 30,
+                      height: 30,
                       fit: BoxFit.cover,
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  const Text(
-                    'TourInvest',
-                    style: TextStyle(
+                  const SizedBox(width: 6),
+                  const Flexible(
+                    child: Text(
+                      'TourInvest',
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
                       color: _green,
                       fontFamily: 'serif',
-                      fontSize: 18,
+                      fontSize: 16,
                       fontWeight: FontWeight.w900,
+                      ),
                     ),
                   ),
                 ],

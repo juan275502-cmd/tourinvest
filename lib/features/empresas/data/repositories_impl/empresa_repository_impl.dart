@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:tourinvest/core/errors/either.dart';
 import 'package:tourinvest/core/errors/failure.dart';
@@ -12,6 +13,24 @@ class EmpresaRepositoryImpl implements EmpresaRepository {
   final EmpresaRemoteDatasource _remote;
 
   Failure _mapError(Object error) {
+    if (error is DioException) {
+      final statusCode = error.response?.statusCode;
+      final message = _responseMessage(error);
+
+      if (statusCode == 404) {
+        return NotFoundFailure(message: message, statusCode: statusCode);
+      }
+      if (statusCode == 401 || statusCode == 403) {
+        return UnauthorizedFailure(message: message, statusCode: statusCode);
+      }
+      if (statusCode == 400 || statusCode == 422) {
+        return ValidationFailure(message: message, statusCode: statusCode);
+      }
+      if (statusCode == null) {
+        return NetworkFailure(message: message);
+      }
+      return ServerFailure(message: message, statusCode: statusCode);
+    }
     if (error is FirebaseException && error.code == 'permission-denied') {
       return const UnauthorizedFailure(
         message: 'No tienes permisos para consultar empresas.',
@@ -22,6 +41,27 @@ class EmpresaRepositoryImpl implements EmpresaRepository {
           ? (error.message ?? 'Firebase rechazó la operación (${error.code}).')
           : error.toString(),
     );
+  }
+
+  String _responseMessage(DioException error) {
+    final data = error.response?.data;
+    if (data is Map<String, dynamic>) {
+      final message = data['mensaje'] ?? data['message'] ?? data['error'];
+      if (message is String && message.trim().isNotEmpty) return message;
+    }
+    final statusCode = error.response?.statusCode;
+    if (statusCode == 404) return 'La empresa solicitada no existe.';
+    if (statusCode == 401) return 'Debes iniciar sesión para continuar.';
+    if (statusCode == 403) {
+      return 'No tienes permisos para realizar esta operación.';
+    }
+    if (statusCode == 400 || statusCode == 422) {
+      return 'Los datos enviados no son válidos.';
+    }
+    if (statusCode != null && statusCode >= 500) {
+      return 'El servidor no pudo completar la operación.';
+    }
+    return error.message ?? 'No fue posible conectar con el servicio.';
   }
 
   @override

@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:tourinvest/core/errors/either.dart';
 import 'package:tourinvest/core/errors/failure.dart';
@@ -12,6 +13,37 @@ class AdminUsuarioRepositoryImpl implements AdminUsuarioRepository {
   final AdminUsuarioRemoteDatasource _remote;
 
   Failure _mapError(Object error) {
+    if (error is DioException) {
+      final statusCode = error.response?.statusCode;
+      if (statusCode == 401 || statusCode == 403) {
+        return UnauthorizedFailure(
+          message: error.response?.data is Map
+              ? (error.response?.data['mensaje']?.toString() ??
+                    'No tienes permisos para esta operación.')
+              : 'No tienes permisos para esta operación.',
+          statusCode: statusCode,
+        );
+      }
+      if (statusCode == 404) {
+        return NotFoundFailure(
+          message: 'El recurso solicitado no existe.',
+          statusCode: statusCode,
+        );
+      }
+      if (statusCode != null && statusCode >= 400 && statusCode < 500) {
+        return ValidationFailure(
+          message: 'La solicitud no pudo ser procesada.',
+          statusCode: statusCode,
+        );
+      }
+      if (statusCode == null) {
+        return NetworkFailure(message: error.message ?? 'Error de conexión.');
+      }
+      return ServerFailure(
+        message: 'Error del servidor.',
+        statusCode: statusCode,
+      );
+    }
     if (error is FirebaseException && error.code == 'permission-denied') {
       return const UnauthorizedFailure(
         message: 'No tienes permisos para esta operación.',

@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:tourinvest/core/di/injection_container.dart';
 import 'package:tourinvest/core/errors/either.dart';
 import 'package:tourinvest/core/errors/failure.dart';
 import 'package:tourinvest/features/authentication/domain/entities/user.dart';
@@ -69,7 +68,6 @@ class _FakeAuthRepository implements AuthRepository {
 void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    await InjectionContainer().init();
   });
 
   testWidgets('LoginPage renderiza campos y botón de ingreso', (
@@ -110,13 +108,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // La app arranca en /login porque no hay sesion.
-    expect(router.routeInformationProvider.value.uri.path, '/login');
+    // La app arranca en la landing pública ('/').
+    expect(router.routeInformationProvider.value.uri.path, '/');
 
     // El usuario del repositorio simulado es INVERSIONISTA.
     await notifier.login('juan@tourinvest.com', '123456');
     await tester.pumpAndSettle();
 
-    expect(router.routeInformationProvider.value.uri.path, '/inversionista');
+    expect(router.routeInformationProvider.value.uri.path, '/seleccionar-rol');
   });
 }

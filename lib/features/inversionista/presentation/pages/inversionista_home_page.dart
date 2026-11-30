@@ -216,8 +216,13 @@ class _InversionistaHomePageState extends ConsumerState<InversionistaHomePage> {
         padding: const EdgeInsets.all(16),
         children: [
           Text(
-            'Hola, ${summary?.nombreUsuario ?? ref.watch(authStateProvider).user?.nombre1 ?? 'inversionista'}',
+            'Mi Portafolio',
             style: Theme.of(context).textTheme.headlineSmall,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Hola, ${summary?.nombreUsuario ?? ref.watch(authStateProvider).user?.nombre1 ?? 'inversionista'}',
+            style: Theme.of(context).textTheme.bodyLarge,
           ),
           const SizedBox(height: 16),
           LayoutBuilder(

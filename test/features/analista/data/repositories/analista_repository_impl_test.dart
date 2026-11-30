@@ -68,7 +68,7 @@ void main() {
   });
 
   test('getIndicadoresLiquidez convierte DTOs a entidades', () async {
-    when(() => remote.calcularLiquidez(any()))
+    when(() => remote.getIndicador())
         .thenAnswer((_) async => liquidezDto);
 
     final result = await repository.getIndicadoresLiquidez();
