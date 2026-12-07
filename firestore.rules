@@ -117,6 +117,15 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Consultas collectionGroup usadas por EmpresaRemoteDatasource._hasReferences
+    match /{path=**}/portafolio/{docId} {
+      allow read: if isAdmin();
+    }
+
+    match /{path=**}/alertas/{docId} {
+      allow read: if isAdmin();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

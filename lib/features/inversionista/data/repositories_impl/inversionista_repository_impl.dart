@@ -20,7 +20,8 @@ class InversionistaRepositoryImpl implements InversionistaRepository {
       final data = error.response?.data;
       var message = error.message ?? 'No fue posible completar la operación.';
       if (data is Map<String, dynamic>) {
-        final responseMessage = data['mensaje'] ?? data['message'] ?? data['error'];
+        final responseMessage =
+            data['mensaje'] ?? data['message'] ?? data['error'];
         if (responseMessage is String && responseMessage.trim().isNotEmpty) {
           message = responseMessage;
         }

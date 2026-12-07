@@ -70,8 +70,10 @@ void main() {
       final result = await repository.login('a@b.com', 'pw');
 
       expect(result.isLeft, isTrue);
-      expect(result.fold((failure) => failure, (_) => null),
-          isA<UnauthorizedFailure>());
+      expect(
+        result.fold((failure) => failure, (_) => null),
+        isA<UnauthorizedFailure>(),
+      );
       expect(repository.isAuthenticated, isFalse);
     });
   });

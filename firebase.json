@@ -1,1 +1,25 @@
-{"firestore":{"rules":"firestore.rules"},"flutter":{"platforms":{"android":{"default":{"projectId":"tourinvest-8fde8","appId":"1:739247012267:android:5b9c66408cd9991635faee","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"tourinvest-8fde8","configurations":{"web":"1:739247012267:web:16555c4d4b97cba035faee"}}}}}}
+{
+    "firestore": {
+        "rules": "firestore.rules",
+        "indexes": "firestore.indexes.json"
+    },
+    "flutter": {
+        "platforms": {
+            "android": {
+                "default": {
+                    "projectId": "tourinvest-8fde8",
+                    "appId": "1:739247012267:android:5b9c66408cd9991635faee",
+                    "fileOutput": "android/app/google-services.json"
+                }
+            },
+            "dart": {
+                "lib/firebase_options.dart": {
+                    "projectId": "tourinvest-8fde8",
+                    "configurations": {
+                        "web": "1:739247012267:web:16555c4d4b97cba035faee"
+                    }
+                }
+            }
+        }
+    }
+}

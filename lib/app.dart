@@ -19,10 +19,8 @@ class App extends ConsumerWidget {
       darkTheme: AppTheme.dark,
       themeMode: themeMode,
       routerConfig: router,
-      builder: (context, child) => SafeArea(
-        top: false,
-        child: child ?? const SizedBox.shrink(),
-      ),
+      builder: (context, child) =>
+          SafeArea(top: false, child: child ?? const SizedBox.shrink()),
       debugShowCheckedModeBanner: false,
     );
   }

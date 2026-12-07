@@ -27,21 +27,21 @@ class Reporte {
   int get hashCode => id.hashCode;
 
   /// Convierte un documento de Firestore a entidad Reporte.
-  factory Reporte.fromFirestore(String id, Map<String, dynamic> data) => Reporte(
-    id: id,
-    titulo: data['titulo'] as String? ?? '',
-    descripcion: data['descripcion'] as String? ?? '',
-    nombreEmpresa: data['nombreEmpresa'] as String? ?? '',
-    autor: data['autor'] as String? ?? '',
-    fechaGeneracion: (data['fechaGeneracion'] as Timestamp?)?.toDate() ?? DateTime.now(),
-  );
+  factory Reporte.fromFirestore(String id, Map<String, dynamic> data) =>
+      Reporte(
+        id: id,
+        titulo: data['titulo'] as String? ?? '',
+        descripcion: data['descripcion'] as String? ?? '',
+        nombreEmpresa: data['nombreEmpresa'] as String? ?? '',
+        autor: data['autor'] as String? ?? '',
+        fechaGeneracion:
+            (data['fechaGeneracion'] as Timestamp?)?.toDate() ?? DateTime.now(),
+      );
 }
 
 /// Entidad de dominio: indicador de liquidez corriente.
 class IndicadorLiquidez {
-  const IndicadorLiquidez({
-    required this.valor,
-  });
+  const IndicadorLiquidez({required this.valor});
 
   final double valor;
 
@@ -57,7 +57,7 @@ class IndicadorLiquidez {
 
   /// Convierte un documento de Firestore a entidad IndicadorLiquidez.
   factory IndicadorLiquidez.fromFirestore(
-      String id, Map<String, dynamic> data) => IndicadorLiquidez(
-    valor: (data['valor'] as num?)?.toDouble() ?? 0.0,
-  );
+    String id,
+    Map<String, dynamic> data,
+  ) => IndicadorLiquidez(valor: (data['valor'] as num?)?.toDouble() ?? 0.0);
 }

@@ -39,7 +39,10 @@ class AnalistaRepositoryImpl implements AnalistaRepository {
       if (statusCode == null) {
         return NetworkFailure(message: error.message ?? 'Error de conexión.');
       }
-      return ServerFailure(message: 'Error del servidor.', statusCode: statusCode);
+      return ServerFailure(
+        message: 'Error del servidor.',
+        statusCode: statusCode,
+      );
     }
     return ServerFailure(
       message: error is FirebaseException

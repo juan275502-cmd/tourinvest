@@ -15,6 +15,8 @@ class AppTextField extends StatelessWidget {
     this.prefixIcon,
     this.suffixIcon,
     this.enabled = true,
+    this.readOnly = false,
+    this.onTap,
   });
 
   final String label;
@@ -27,6 +29,8 @@ class AppTextField extends StatelessWidget {
   final IconData? prefixIcon;
   final Widget? suffixIcon;
   final bool enabled;
+  final bool readOnly;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -38,18 +42,24 @@ class AppTextField extends StatelessWidget {
       validator: validator,
       onChanged: onChanged,
       enabled: enabled,
-      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-        color: colors.onSurface,
-      ),
+      readOnly: readOnly,
+      onTap: onTap,
+      style: Theme.of(context).textTheme.bodyLarge
+          ?.copyWith(color: colors.onSurface),
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
-        labelStyle: TextStyle(color: colors.onSurfaceVariant, fontWeight: FontWeight.w500),
+        labelStyle: TextStyle(
+          color: colors.onSurfaceVariant,
+          fontWeight: FontWeight.w500,
+        ),
         floatingLabelStyle: TextStyle(
           color: colors.primary,
           fontWeight: FontWeight.w600,
         ),
-        hintStyle: TextStyle(color: colors.onSurfaceVariant.withValues(alpha: .9)),
+        hintStyle: TextStyle(
+          color: colors.onSurfaceVariant.withValues(alpha: .9),
+        ),
         prefixIcon: prefixIcon != null
             ? Icon(prefixIcon, size: 20, color: colors.onSurfaceVariant)
             : null,
@@ -85,7 +95,9 @@ class AppButton extends StatelessWidget {
       style: ElevatedButton.styleFrom(
         backgroundColor: color,
         foregroundColor: Colors.white,
-        disabledBackgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+        disabledBackgroundColor: Theme.of(context)
+            .colorScheme
+            .surfaceContainerHighest,
         disabledForegroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
         minimumSize: const Size(double.infinity, 52),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
@@ -130,7 +142,11 @@ class AppErrorMessage extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.error_outline, color: Theme.of(context).colorScheme.error, size: 44),
+          Icon(
+            Icons.error_outline,
+            color: Theme.of(context).colorScheme.error,
+            size: 44,
+          ),
           const SizedBox(height: 16),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -167,6 +183,7 @@ class DashboardSidebar extends StatelessWidget {
     required this.onSelected,
     required this.onLogout,
     this.extraItems = const [],
+    this.width = 248,
   });
 
   final List<String> titles;
@@ -175,98 +192,102 @@ class DashboardSidebar extends StatelessWidget {
   final ValueChanged<int> onSelected;
   final VoidCallback onLogout;
   final List<Widget> extraItems;
+  final double width;
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final sidebarColor = isDark
-        ? const Color(0xFF101D2B)
-        : AppColors.primary;
+    final sidebarColor = isDark ? const Color(0xFF101D2B) : AppColors.primary;
 
-    return Container(
-      width: 248,
-      decoration: BoxDecoration(
-        color: sidebarColor,
-        border: Border(
-          right: BorderSide(
-            color: Colors.white.withValues(alpha: .08),
+    return Material(
+      color: sidebarColor,
+      child: Container(
+        width: width,
+        decoration: BoxDecoration(
+          border: Border(
+            right: BorderSide(color: Colors.white.withValues(alpha: .08)),
           ),
         ),
-      ),
-      child: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 18, 12, 18),
-              child: Row(
-                children: [
-                  ClipOval(
-                    child: Image.asset(
-                      'assets/imgs/tourinvest.png',
-                      width: 40,
-                      height: 40,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  const Expanded(
-                    child: Text(
-                      'TourInvest',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 20,
+        child: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 18, 12, 18),
+                child: Row(
+                  children: [
+                    ClipOval(
+                      child: Image.asset(
+                        'assets/imgs/tourinvest.png',
+                        width: 40,
+                        height: 40,
+                        fit: BoxFit.cover,
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-            const Divider(color: Colors.white24, height: 1),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                children: [
-                  for (var i = 0; i < titles.length && i < icons.length; i++)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 2,
-                      ),
-                      child: ListTile(
-                        dense: true,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(9),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Text(
+                        'TourInvest',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 20,
                         ),
-                        selected: selectedIndex == i,
-                        selectedTileColor: Colors.white.withValues(alpha: .17),
-                        iconColor: Colors.white70,
-                        textColor: Colors.white,
-                        selectedColor: Colors.white,
-                        leading: Icon(icons[i]),
-                        title: Text(
-                          titles[i],
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-                        ),
-                        onTap: () => onSelected(i),
                       ),
                     ),
-                  ...extraItems,
-                ],
+                  ],
+                ),
               ),
-            ),
-            const Divider(color: Colors.white24, height: 1),
-            ListTile(
-              iconColor: Colors.white70,
-              textColor: Colors.white,
-              leading: const Icon(Icons.logout),
-              title: const Text('Cerrar sesión'),
-              onTap: onLogout,
-            ),
-            const SizedBox(height: 6),
-          ],
+              const Divider(color: Colors.white24, height: 1),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  children: [
+                    for (var i = 0; i < titles.length && i < icons.length; i++)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 2,
+                        ),
+                        child: ListTile(
+                          dense: true,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(9),
+                          ),
+                          selected: selectedIndex == i,
+                          selectedTileColor: Colors.white.withValues(
+                            alpha: .17,
+                          ),
+                          iconColor: Colors.white70,
+                          textColor: Colors.white,
+                          selectedColor: Colors.white,
+                          leading: Icon(icons[i]),
+                          title: Text(
+                            titles[i],
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          onTap: () => onSelected(i),
+                        ),
+                      ),
+                    ...extraItems,
+                  ],
+                ),
+              ),
+              const Divider(color: Colors.white24, height: 1),
+              ListTile(
+                iconColor: Colors.white70,
+                textColor: Colors.white,
+                leading: const Icon(Icons.logout),
+                title: const Text('Cerrar sesión'),
+                onTap: onLogout,
+              ),
+              const SizedBox(height: 6),
+            ],
+          ),
         ),
       ),
     );

@@ -48,7 +48,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Panel de Administrador'), findsOneWidget);
+    expect(find.text('Gestión, acceso y trazabilidad'), findsOneWidget);
     expect(find.byIcon(Icons.refresh), findsOneWidget);
   });
 }

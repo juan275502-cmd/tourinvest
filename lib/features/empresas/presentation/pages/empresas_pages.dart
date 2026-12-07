@@ -24,6 +24,10 @@ class _EmpresasListPageState extends ConsumerState<EmpresasListPage> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(empresaStateProvider);
+    final side = ((MediaQuery.sizeOf(context).width - 900) / 2).clamp(
+      16.0,
+      double.infinity,
+    );
     return Scaffold(
       appBar: AppBar(title: const Text('Empresas')),
       body: SafeArea(
@@ -38,7 +42,7 @@ class _EmpresasListPageState extends ConsumerState<EmpresasListPage> {
             : state.empresas.isEmpty
             ? _EmptyCompaniesState()
             : ListView.separated(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
+                padding: EdgeInsets.fromLTRB(side, 12, side, 88),
                 itemCount: state.empresas.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 8),
                 itemBuilder: (_, i) {
@@ -149,7 +153,13 @@ class _EmpresaDetallePageState extends ConsumerState<EmpresaDetallePage> {
     BuildContext context,
     Empresa company,
   ) => SingleChildScrollView(
-    padding: const EdgeInsets.all(20),
+    padding: EdgeInsets.symmetric(
+      horizontal: ((MediaQuery.sizeOf(context).width - 720) / 2).clamp(
+        20.0,
+        double.infinity,
+      ),
+      vertical: 20,
+    ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -181,7 +191,12 @@ class _EmpresaDetallePageState extends ConsumerState<EmpresaDetallePage> {
                 const SizedBox(height: 16),
                 Text(
                   'Variación: ${company.variacionPorcentual.toStringAsFixed(2)}%',
-                  style: Theme.of(context).textTheme.bodyLarge,
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: company.variacionPorcentual >= 0
+                        ? Theme.of(context).colorScheme.secondary
+                        : Theme.of(context).colorScheme.error,
+                  ),
                 ),
               ],
             ),

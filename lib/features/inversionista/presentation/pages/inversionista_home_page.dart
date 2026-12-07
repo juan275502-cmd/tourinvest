@@ -8,8 +8,10 @@ import 'package:tourinvest/features/empresas/domain/entities/empresa.dart';
 import 'package:tourinvest/features/empresas/presentation/state/empresa_notifier.dart';
 import 'package:tourinvest/features/authentication/presentation/state/auth_notifier.dart';
 import 'package:tourinvest/features/inversionista/presentation/state/inversionista_notifier.dart';
+import 'package:tourinvest/shared/widgets/metric_card.dart';
 import 'package:tourinvest/shared/widgets/configuracion_section.dart';
 import 'package:tourinvest/shared/widgets/app_widgets.dart';
+import 'package:tourinvest/shared/widgets/dashboard_shell.dart';
 
 /// Panel del inversionista. Los datos financieros pertenecen a Firebase;
 /// ColombiaExplorer consulta API Colombia para destinos turísticos.
@@ -79,106 +81,34 @@ class _InversionistaHomePageState extends ConsumerState<InversionistaHomePage> {
       ),
     };
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Image.asset('assets/imgs/tourinvest.png', width: 30, height: 30),
-            const SizedBox(width: 10),
-            const Text('TourInvest'),
-          ],
+    final auth = ref.watch(authStateProvider);
+    return DashboardShell(
+      titles: _titles,
+      icons: _icons,
+      selectedIndex: _section,
+      onSelected: (i) => setState(() => _section = i),
+      onLogout: () => ref.read(authNotifierProvider.notifier).logout(),
+      userLabel: auth.user?.nombre1,
+      roleLabel: auth.user?.rol,
+      actions: [
+        IconButton(
+          tooltip: 'Actualizar',
+          onPressed: _reload,
+          icon: const Icon(Icons.refresh),
         ),
-        actions: [
-          if (ref.watch(authStateProvider).user case final user?)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Center(
-                child: Text(
-                  '${user.nombre1} · ${user.rol}',
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ),
-          IconButton(
-            tooltip: 'Actualizar',
-            onPressed: _reload,
-            icon: const Icon(Icons.refresh),
-          ),
-        ],
-      ),
-      drawer: Drawer(
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            const DrawerHeader(
-              decoration: BoxDecoration(color: AppColors.primary),
-              child: Align(
-                alignment: Alignment.bottomLeft,
-                child: Text(
-                  'TourInvest',
-                  style: TextStyle(color: Colors.white, fontSize: 24),
-                ),
-              ),
-            ),
-            for (var i = 0; i < _titles.length; i++)
+      ],
+      extraItems: auth.canVerifyRoles
+          ? [
               ListTile(
-                leading: Icon(_icons[i]),
-                title: Text(_titles[i]),
-                selected: _section == i,
-                onTap: () {
-                  Navigator.pop(context);
-                  setState(() => _section = i);
-                },
-              ),
-            if (ref.watch(authStateProvider).canVerifyRoles)
-              ListTile(
+                iconColor: Colors.white70,
+                textColor: Colors.white,
                 leading: const Icon(Icons.verified_user_outlined),
                 title: const Text('Verificar roles'),
-                onTap: () {
-                  Navigator.pop(context);
-                  context.push('/verificar-roles');
-                },
+                onTap: () => context.push('/verificar-roles'),
               ),
-            const Divider(),
-            ListTile(
-              leading: const Icon(Icons.logout),
-              title: const Text('Cerrar sesión'),
-              onTap: () {
-                Navigator.pop(context);
-                ref.read(authNotifierProvider.notifier).logout();
-              },
-            ),
-          ],
-        ),
-      ),
-      body: LayoutBuilder(
-        builder: (context, constraints) => Row(
-          children: [
-            if (constraints.maxWidth >= 1000)
-              DashboardSidebar(
-                titles: _titles,
-                icons: _icons,
-                selectedIndex: _section,
-                onSelected: (index) => setState(() => _section = index),
-                onLogout: () =>
-                    ref.read(authNotifierProvider.notifier).logout(),
-                extraItems: ref.watch(authStateProvider).canVerifyRoles
-                    ? [
-                        ListTile(
-                          iconColor: Colors.white70,
-                          textColor: Colors.white,
-                          leading: const Icon(Icons.verified_user_outlined),
-                          title: const Text('Verificar roles'),
-                          onTap: () => context.push('/verificar-roles'),
-                        ),
-                      ]
-                    : const [],
-              ),
-            Expanded(child: SafeArea(child: content)),
-          ],
-        ),
-      ),
+            ]
+          : const [],
+      body: content,
     );
   }
 
@@ -227,7 +157,8 @@ class _InversionistaHomePageState extends ConsumerState<InversionistaHomePage> {
           const SizedBox(height: 16),
           LayoutBuilder(
             builder: (context, constraints) {
-              final width = (constraints.maxWidth - 10) / 2;
+              final cols = constraints.maxWidth >= 900 ? 4 : 2;
+              final width = (constraints.maxWidth - 10 * (cols - 1)) / cols;
               return Wrap(
                 spacing: 10,
                 runSpacing: 10,
@@ -350,7 +281,9 @@ class _InversionistaHomePageState extends ConsumerState<InversionistaHomePage> {
                                       .clamp(0, 1)
                                       .toDouble()
                                 : 0,
-                            backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+                            backgroundColor: Theme.of(context)
+                                .colorScheme
+                                .surfaceContainerHighest,
                             color: AppColors.success,
                           ),
                         ),
@@ -367,7 +300,9 @@ class _InversionistaHomePageState extends ConsumerState<InversionistaHomePage> {
                                 .toList(),
                             colors: PortfolioChartPainter.palette,
                             donut: _portfolioChartType == 'Anillo',
-                            axisColor: Theme.of(context).colorScheme.onSurfaceVariant,
+                            axisColor: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant,
                           ),
                         ),
                       ),
@@ -678,7 +613,17 @@ class _InversionistaHomePageState extends ConsumerState<InversionistaHomePage> {
               leading: const CircleAvatar(child: Icon(Icons.business)),
               title: Text(c.nombre),
               subtitle: Text('${c.simbolo} · ${c.sector}'),
-              trailing: Text(_money(c.precio)),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(_money(c.precio)),
+                  const SizedBox(width: 12),
+                  FilledButton.tonal(
+                    onPressed: () => _buyCompany(c),
+                    child: const Text('Invertir'),
+                  ),
+                ],
+              ),
               onTap: () => _buyCompany(c),
             ),
           ),
@@ -686,7 +631,7 @@ class _InversionistaHomePageState extends ConsumerState<InversionistaHomePage> {
         const Padding(
           padding: EdgeInsets.only(top: 8),
           child: Text(
-            'Toca una empresa para registrar una inversión en tu portafolio.',
+            'Pulsa «Invertir» para registrar una inversión en tu portafolio.',
           ),
         ),
       ],
@@ -781,30 +726,8 @@ class _InversionistaHomePageState extends ConsumerState<InversionistaHomePage> {
     }
   }
 
-  Widget _metric(String title, String value, IconData icon) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, color: AppColors.success, size: 20),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  title,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(value, style: Theme.of(context).textTheme.titleLarge),
-        ],
-      ),
-    ),
-  );
+  Widget _metric(String title, String value, IconData icon) =>
+      MetricCard(title: title, value: value, icon: icon);
   String _money(double value) => '\$${value.toStringAsFixed(2)}';
 }
 

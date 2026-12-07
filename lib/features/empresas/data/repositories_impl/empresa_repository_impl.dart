@@ -33,7 +33,7 @@ class EmpresaRepositoryImpl implements EmpresaRepository {
     }
     if (error is FirebaseException && error.code == 'permission-denied') {
       return const UnauthorizedFailure(
-        message: 'No tienes permisos para consultar empresas.',
+        message: 'No tienes permisos para esta operación.',
       );
     }
     return ServerFailure(

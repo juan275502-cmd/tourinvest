@@ -19,7 +19,6 @@ class _NoOpEmpresaNotifier extends EmpresaNotifier {
   Future<void> cargarEmpresa(String id) async {}
 }
 
-
 const _empresas = [
   Empresa(
     id: 'e1',

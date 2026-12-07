@@ -11,6 +11,8 @@ import 'package:tourinvest/features/empresas/presentation/state/empresa_notifier
 import 'package:tourinvest/features/empresas/domain/entities/empresa.dart';
 import 'package:tourinvest/shared/widgets/app_widgets.dart';
 import 'package:tourinvest/shared/widgets/configuracion_section.dart';
+import 'package:tourinvest/shared/widgets/dashboard_shell.dart';
+import 'package:tourinvest/shared/widgets/section_widgets.dart';
 
 extension BuildContextExtensions on BuildContext {
   void mostrarMensajeGlobal(String mensaje) {
@@ -57,101 +59,35 @@ class _AdminUsuariosPageState extends ConsumerState<AdminUsuariosPage> {
     final state = ref.watch(adminStateProvider);
     final empresasState = ref.watch(empresaStateProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Image.asset('assets/imgs/tourinvest.png', width: 30, height: 30),
-            const SizedBox(width: 10),
-            const Text('TourInvest'),
-          ],
+    final auth = ref.watch(authStateProvider);
+    return DashboardShell(
+      titles: _titulos,
+      icons: List.generate(_titulos.length, _iconoSeccion),
+      selectedIndex: _seccion,
+      onSelected: (i) => setState(() => _seccion = i),
+      onLogout: () => ref.read(authNotifierProvider.notifier).logout(),
+      userLabel: auth.user?.nombre1,
+      roleLabel: auth.user?.rol,
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.refresh),
+          tooltip: 'Actualizar',
+          onPressed: () =>
+              ref.read(adminNotifierProvider.notifier).cargarUsuarios(),
         ),
-        actions: [
-          if (ref.watch(authStateProvider).user case final user?)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Center(
-                child: Text(
-                  '${user.nombre1} · ${user.rol}',
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ),
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            tooltip: 'Actualizar',
-            onPressed: () =>
-                ref.read(adminNotifierProvider.notifier).cargarUsuarios(),
-          ),
+      ],
+      body: IndexedStack(
+        index: _seccion,
+        children: [
+          _vistaUsuarios(context, ref, state),
+          _vistaEmpresas(context, ref, empresasState),
+          _vistaRoles(context),
+          _seccion == 3 ? _vistaAuditorias(context) : const SizedBox.shrink(),
+          _seccion == 4
+              ? _vistaConfiguracion(context, ref, state)
+              : const SizedBox.shrink(),
+          _vistaColombia(context),
         ],
-      ),
-      drawer: Drawer(
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            const DrawerHeader(
-              decoration: BoxDecoration(color: AppColors.primary),
-              child: Text(
-                'TourInvest',
-                style: TextStyle(color: Colors.white, fontSize: 24),
-              ),
-            ),
-            for (int i = 0; i < _titulos.length; i++)
-              ListTile(
-                leading: Icon(_iconoSeccion(i)),
-                title: Text(_titulos[i]),
-                selected: _seccion == i,
-                onTap: () {
-                  Navigator.pop(context);
-                  setState(() => _seccion = i);
-                },
-              ),
-            const Divider(),
-            ListTile(
-              leading: const Icon(Icons.logout),
-              title: const Text('Cerrar sesion'),
-              onTap: () {
-                Navigator.pop(context);
-                ref.read(authNotifierProvider.notifier).logout();
-              },
-            ),
-          ],
-        ),
-      ),
-      body: LayoutBuilder(
-        builder: (context, constraints) => Row(
-          children: [
-            if (constraints.maxWidth >= 1000)
-              DashboardSidebar(
-                titles: _titulos,
-                icons: List.generate(_titulos.length, _iconoSeccion),
-                selectedIndex: _seccion,
-                onSelected: (index) => setState(() => _seccion = index),
-                onLogout: () =>
-                    ref.read(authNotifierProvider.notifier).logout(),
-              ),
-            Expanded(
-              child: SafeArea(
-                child: IndexedStack(
-                  index: _seccion,
-                  children: [
-                    _vistaUsuarios(context, ref, state),
-                    _vistaEmpresas(context, ref, empresasState),
-                    _vistaRoles(context),
-                    _seccion == 3
-                        ? _vistaAuditorias(context)
-                        : const SizedBox.shrink(),
-                    _seccion == 4
-                        ? _vistaConfiguracion(context, ref, state)
-                        : const SizedBox.shrink(),
-                    _vistaColombia(context),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -184,33 +120,15 @@ class _AdminUsuariosPageState extends ConsumerState<AdminUsuariosPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Panel de Administrador',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+            SectionHeader(
+              title: 'Gestión de usuarios',
+              subtitle: 'Gestión, acceso y trazabilidad',
+              trailing: FilledButton.icon(
+                onPressed: () => _mostrarCrearUsuario(ref),
+                icon: const Icon(Icons.person_add_alt_1),
+                label: const Text('Crear usuario'),
+              ),
             ),
-            const SizedBox(height: 4),
-            Text(
-              'Gestión, acceso y trazabilidad',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'Gestión de Usuarios',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-                SizedBox(
-                  width: 140,
-                  child: ElevatedButton(
-                    onPressed: () => _mostrarCrearUsuario(ref),
-                    child: const Text('+ Crear usuario'),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
             TextField(
               onChanged: (value) =>
                   setState(() => _userQuery = value.trim().toLowerCase()),
@@ -236,8 +154,7 @@ class _AdminUsuariosPageState extends ConsumerState<AdminUsuariosPage> {
                 child: Text('No hay usuarios que coincidan con la búsqueda.'),
               )
             else if (state.usuarios.isNotEmpty)
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
+              AppTableCard(
                 child: DataTable(
                   columns: const [
                     DataColumn(label: Text('Nombre')),
@@ -253,7 +170,9 @@ class _AdminUsuariosPageState extends ConsumerState<AdminUsuariosPage> {
                             DataCell(Text(u.nombre)),
                             DataCell(Text(u.correo)),
                             DataCell(Text(u.rol)),
-                            DataCell(Text(u.estado)),
+                            DataCell(
+                              StatusBadge(label: u.estado, positive: u.activo),
+                            ),
                             DataCell(
                               Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -311,11 +230,14 @@ class _AdminUsuariosPageState extends ConsumerState<AdminUsuariosPage> {
       final saved = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
+          constraints: const BoxConstraints(minWidth: 440, maxWidth: 560),
           title: const Text('Editar usuario'),
           content: Form(
             key: formKey,
             child: Column(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 14,
               children: [
                 TextFormField(
                   controller: name,
@@ -407,12 +329,14 @@ class _AdminUsuariosPageState extends ConsumerState<AdminUsuariosPage> {
         context: context,
         builder: (dialogContext) => StatefulBuilder(
           builder: (context, setDialogState) => AlertDialog(
+            constraints: const BoxConstraints(minWidth: 440, maxWidth: 560),
             title: const Text('Crear cuenta'),
             content: Form(
               key: formKey,
               child: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
+                  spacing: 14,
                   children: [
                     TextFormField(
                       controller: nameController,
@@ -424,13 +348,19 @@ class _AdminUsuariosPageState extends ConsumerState<AdminUsuariosPage> {
                     TextFormField(
                       controller: surnameController,
                       maxLength: 100,
-                      decoration: const InputDecoration(labelText: 'Apellido'),
+                      decoration: const InputDecoration(
+                        labelText: 'Apellido',
+                        counterText: '',
+                      ),
                       validator: _required,
                     ),
                     TextFormField(
                       controller: idController,
                       maxLength: 20,
-                      decoration: const InputDecoration(labelText: 'Cédula'),
+                      decoration: const InputDecoration(
+                        labelText: 'Cédula',
+                        counterText: '',
+                      ),
                       validator: _required,
                     ),
                     TextFormField(
@@ -566,21 +496,16 @@ class _AdminUsuariosPageState extends ConsumerState<AdminUsuariosPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Gestión de Empresas',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerRight,
-              child: FilledButton.icon(
+            SectionHeader(
+              title: 'Gestión de empresas',
+              trailing: FilledButton.icon(
                 onPressed: () => _mostrarCrearEmpresa(ref),
                 icon: const Icon(Icons.add_business),
                 label: const Text('Nueva empresa'),
               ),
             ),
             if (state.isLoading) const AppLoading(),
-            if (state.error != null)
+            if (state.error != null && state.empresas.isEmpty)
               AppErrorMessage(
                 message: state.error!.message,
                 onRetry: () =>
@@ -589,8 +514,7 @@ class _AdminUsuariosPageState extends ConsumerState<AdminUsuariosPage> {
             if (state.empresas.isEmpty && !state.isLoading)
               const Text('Sin empresas disponibles.')
             else if (state.empresas.isNotEmpty)
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
+              AppTableCard(
                 child: DataTable(
                   columns: const [
                     DataColumn(label: Text('Empresa')),
@@ -661,6 +585,7 @@ class _AdminUsuariosPageState extends ConsumerState<AdminUsuariosPage> {
       final saved = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
+          constraints: const BoxConstraints(minWidth: 440, maxWidth: 560),
           title: Text(
             existing == null ? 'Agregar empresa al catálogo' : 'Editar empresa',
           ),
@@ -669,6 +594,7 @@ class _AdminUsuariosPageState extends ConsumerState<AdminUsuariosPage> {
             child: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
+                spacing: 14,
                 children: [
                   TextFormField(
                     controller: name,
@@ -713,14 +639,17 @@ class _AdminUsuariosPageState extends ConsumerState<AdminUsuariosPage> {
             FilledButton(
               onPressed: () async {
                 if (!form.currentState!.validate()) return;
+                final nuevoPrecio = double.parse(
+                  price.text.trim().replaceAll(',', '.'),
+                );
                 final company = Empresa(
                   id: existing?.id ?? '',
                   nombre: name.text.trim(),
                   simbolo: symbol.text.trim().toUpperCase(),
                   sector: sector.text.trim(),
                   pais: existing?.pais ?? 'Colombia',
-                  precio: double.parse(price.text.trim().replaceAll(',', '.')),
-                  variacionPorcentual: existing?.variacionPorcentual ?? 0,
+                  precio: nuevoPrecio,
+                  variacionPorcentual: _variacion(existing, nuevoPrecio),
                 );
                 final notifier = ref.read(empresaNotifierProvider.notifier);
                 if (existing == null) {
@@ -802,13 +731,8 @@ class _AdminUsuariosPageState extends ConsumerState<AdminUsuariosPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Roles del sistema',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 8),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
+          const SectionHeader(title: 'Roles del sistema'),
+          AppTableCard(
             child: DataTable(
               columns: const [
                 DataColumn(label: Text('Rol')),
@@ -886,8 +810,8 @@ class _AdminUsuariosPageState extends ConsumerState<AdminUsuariosPage> {
                 child: ListTile(
                   leading: const Icon(Icons.history),
                   title: Text(
-                    data['description']?.toString() ??
-                        data['action']?.toString() ??
+                    data['descripcion']?.toString() ??
+                        data['accion']?.toString() ??
                         'Acción',
                   ),
                   subtitle: Text(
@@ -950,5 +874,14 @@ class _AdminUsuariosPageState extends ConsumerState<AdminUsuariosPage> {
         );
       }
     }
+  }
+
+  double _variacion(Empresa? previa, double nuevo) {
+    if (previa == null) return 0;
+    if (previa.precio <= 0 || nuevo == previa.precio) {
+      return previa.variacionPorcentual;
+    }
+    final v = (nuevo - previa.precio) / previa.precio * 100;
+    return double.parse(v.toStringAsFixed(2));
   }
 }

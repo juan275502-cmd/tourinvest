@@ -10,6 +10,9 @@ import 'package:tourinvest/features/empresas/domain/entities/empresa.dart';
 import 'package:tourinvest/features/empresas/presentation/state/empresa_notifier.dart';
 import 'package:tourinvest/shared/widgets/app_widgets.dart';
 import 'package:tourinvest/shared/widgets/configuracion_section.dart';
+import 'package:tourinvest/shared/widgets/dashboard_shell.dart';
+import 'package:tourinvest/shared/widgets/metric_card.dart';
+import 'package:tourinvest/shared/widgets/section_widgets.dart';
 
 extension BuildContextExtensions on BuildContext {
   void mostrarMensajeGlobal(String mensaje) {
@@ -74,113 +77,38 @@ class _AnalistaReportesPageState extends ConsumerState<AnalistaReportesPage> {
     final state = ref.watch(analistaStateProvider);
     final empresasState = ref.watch(empresaStateProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Image.asset('assets/imgs/tourinvest.png', width: 30, height: 30),
-            const SizedBox(width: 10),
-            const Text('TourInvest'),
-          ],
-        ),
-        actions: [
-          if (ref.watch(authStateProvider).user case final user?)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Center(
-                child: Text(
-                  '${user.nombre1} · ${user.rol}',
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ),
-        ],
-      ),
-      drawer: Drawer(
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            const DrawerHeader(
-              decoration: BoxDecoration(color: AppColors.primary),
-              child: Text(
-                'TourInvest',
-                style: TextStyle(color: Colors.white, fontSize: 24),
-              ),
-            ),
-            for (int i = 0; i < _titulos.length; i++)
+    final auth = ref.watch(authStateProvider);
+    return DashboardShell(
+      titles: _titulos,
+      icons: List.generate(_titulos.length, _iconoSeccion),
+      selectedIndex: _seccion,
+      onSelected: (i) => setState(() => _seccion = i),
+      onLogout: () => ref.read(authNotifierProvider.notifier).logout(),
+      userLabel: auth.user?.nombre1,
+      roleLabel: auth.user?.rol,
+      extraItems: auth.canVerifyRoles
+          ? [
               ListTile(
-                leading: Icon(_iconoSeccion(i)),
-                title: Text(_titulos[i]),
-                selected: _seccion == i,
-                onTap: () {
-                  Navigator.pop(context);
-                  setState(() => _seccion = i);
-                },
-              ),
-            if (ref.watch(authStateProvider).canVerifyRoles)
-              ListTile(
+                iconColor: Colors.white70,
+                textColor: Colors.white,
                 leading: const Icon(Icons.verified_user_outlined),
                 title: const Text('Verificar roles'),
-                onTap: () {
-                  Navigator.pop(context);
-                  context.push('/verificar-roles');
-                },
+                onTap: () => context.push('/verificar-roles'),
               ),
-            const Divider(),
-            ListTile(
-              leading: const Icon(Icons.logout),
-              title: const Text('Cerrar sesion'),
-              onTap: () {
-                Navigator.pop(context);
-                ref.read(authNotifierProvider.notifier).logout();
-              },
-            ),
-          ],
-        ),
-      ),
-      body: LayoutBuilder(
-        builder: (context, constraints) => Row(
-          children: [
-            if (constraints.maxWidth >= 1000)
-              DashboardSidebar(
-                titles: _titulos,
-                icons: List.generate(_titulos.length, _iconoSeccion),
-                selectedIndex: _seccion,
-                onSelected: (index) => setState(() => _seccion = index),
-                onLogout: () =>
-                    ref.read(authNotifierProvider.notifier).logout(),
-                extraItems: ref.watch(authStateProvider).canVerifyRoles
-                    ? [
-                        ListTile(
-                          iconColor: Colors.white70,
-                          textColor: Colors.white,
-                          leading: const Icon(Icons.verified_user_outlined),
-                          title: const Text('Verificar roles'),
-                          onTap: () => context.push('/verificar-roles'),
-                        ),
-                      ]
-                    : const [],
-              ),
-            Expanded(
-              child: SafeArea(
-                child: IndexedStack(
-                  index: _seccion,
-                  children: [
-                    _vistaEmpresas(context, ref, state, empresasState),
-                    _vistaIndicadores(context, ref, state),
-                    _vistaReportes(context, ref, state, empresasState),
-                    _vistaRecomendaciones(context, state),
-                    _vistaColombia(context),
-                    _seccion == 5
-                        ? _vistaConfiguracion(context, ref, state)
-                        : const SizedBox.shrink(),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
+            ]
+          : const [],
+      body: IndexedStack(
+        index: _seccion,
+        children: [
+          _vistaEmpresas(context, ref, state, empresasState),
+          _vistaIndicadores(context, ref, state),
+          _vistaReportes(context, ref, state, empresasState),
+          _vistaRecomendaciones(context, state),
+          _vistaColombia(context),
+          _seccion == 5
+              ? _vistaConfiguracion(context, ref, state)
+              : const SizedBox.shrink(),
+        ],
       ),
     );
   }
@@ -229,10 +157,7 @@ class _AnalistaReportesPageState extends ConsumerState<AnalistaReportesPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Empresas analizadas',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-            ),
+            const SectionHeader(title: 'Resumen'),
             Wrap(
               spacing: 12,
               runSpacing: 12,
@@ -243,11 +168,7 @@ class _AnalistaReportesPageState extends ConsumerState<AnalistaReportesPage> {
               ],
             ),
             const SizedBox(height: 12),
-            const Text(
-              'Gestión de Empresas',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
+            const SectionHeader(title: 'Gestión de empresas'),
             if (empresasState.isLoading) const AppLoading(),
             if (empresasState.error != null)
               AppErrorMessage(
@@ -258,8 +179,7 @@ class _AnalistaReportesPageState extends ConsumerState<AnalistaReportesPage> {
             if (empresasState.empresas.isEmpty && !empresasState.isLoading)
               const Text('Sin empresas disponibles.')
             else if (empresasState.empresas.isNotEmpty)
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
+              AppTableCard(
                 child: DataTable(
                   columns: const [
                     DataColumn(label: Text('Acción')),
@@ -326,7 +246,9 @@ class _AnalistaReportesPageState extends ConsumerState<AnalistaReportesPage> {
                             color: company.variacionPorcentual >= 0
                                 ? AppColors.success
                                 : AppColors.error,
-                            backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+                            backgroundColor: Theme.of(context)
+                                .colorScheme
+                                .surfaceContainerHighest,
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -343,26 +265,8 @@ class _AnalistaReportesPageState extends ConsumerState<AnalistaReportesPage> {
 
   Widget _kpiCard(String titulo, String valor) {
     return SizedBox(
-      width: 160,
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                titulo,
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(valor, style: const TextStyle(fontSize: 20)),
-            ],
-          ),
-        ),
-      ),
+      width: 220,
+      child: MetricCard(title: titulo, value: valor),
     );
   }
 
@@ -474,7 +378,9 @@ class _AnalistaReportesPageState extends ConsumerState<AnalistaReportesPage> {
                         color: state.indicador!.valor >= 1
                             ? AppColors.success
                             : AppColors.error,
-                        backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+                        backgroundColor: Theme.of(context)
+                            .colorScheme
+                            .surfaceContainerHighest,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -510,11 +416,7 @@ class _AnalistaReportesPageState extends ConsumerState<AnalistaReportesPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Reportes',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
+            const SectionHeader(title: 'Historial de reportes'),
             if (state.isLoading && state.reportes.isEmpty) const AppLoading(),
             if (state.error != null && state.reportes.isEmpty)
               AppErrorMessage(
@@ -638,31 +540,37 @@ class _AnalistaReportesPageState extends ConsumerState<AnalistaReportesPage> {
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 8),
-          const Card(
+          Card(
             child: Column(
               children: [
                 ListTile(
                   title: Text('GHL Hoteles'),
                   subtitle: Text('Bogotá'),
-                  trailing: Chip(label: Text('Comprar')),
+                  trailing: StatusBadge(label: 'Comprar'),
                 ),
                 Divider(height: 1),
                 ListTile(
                   title: Text('Decameron'),
                   subtitle: Text('Caribe colombiano'),
-                  trailing: Chip(label: Text('Comprar')),
+                  trailing: StatusBadge(label: 'Comprar'),
                 ),
                 Divider(height: 1),
                 ListTile(
                   title: Text('Parque del Café'),
                   subtitle: Text('Eje Cafetero'),
-                  trailing: Chip(label: Text('Observar')),
+                  trailing: StatusBadge(
+                    label: 'Observar',
+                    color: Color(0xFFB7791F),
+                  ),
                 ),
                 Divider(height: 1),
                 ListTile(
                   title: Text('Aviatur'),
                   subtitle: Text('Nacional'),
-                  trailing: Chip(label: Text('Observar')),
+                  trailing: StatusBadge(
+                    label: 'Observar',
+                    color: Color(0xFFB7791F),
+                  ),
                 ),
               ],
             ),

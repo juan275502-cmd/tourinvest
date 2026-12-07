@@ -43,6 +43,8 @@ flutter:
   assets:
     # Logos / imagenes
     - assets/imgs/tourinvest.png
+    - assets/fonts/Roboto-Regular.ttf
+    - assets/fonts/Roboto-Bold.ttf
     - assets/imgs/photo-1551135049-8a33b5883817.png
     - assets/imgs/photo-1568489711036-9c94a7d5aea6.png
 

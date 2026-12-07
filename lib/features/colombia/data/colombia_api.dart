@@ -19,12 +19,14 @@ final class ColombiaApi {
   static final Map<int, Future<List<Map<String, dynamic>>>> _citiesCache = {};
   static final Map<int, Future<List<Map<String, dynamic>>>> _attractionsCache =
       {};
+  static final Map<int, Future<Map<String, dynamic>>> _detailCache = {};
 
   @visibleForTesting
   static void resetCache() {
     _departmentsCache = null;
     _citiesCache.clear();
     _attractionsCache.clear();
+    _detailCache.clear();
   }
 
   Future<List<Map<String, dynamic>>> departments() async {
@@ -64,6 +66,25 @@ final class ColombiaApi {
       cache.remove(id);
       rethrow;
     }
+  }
+
+  Future<Map<String, dynamic>> department(int id) async {
+    final cached = _detailCache[id];
+    if (cached != null) return cached;
+    final request = _map('/Department/$id');
+    _detailCache[id] = request;
+    try {
+      return await request;
+    } catch (_) {
+      _detailCache.remove(id);
+      rethrow;
+    }
+  }
+
+  Future<Map<String, dynamic>> _map(String path) async {
+    final response = await _dio.get<Object?>(path);
+    final body = response.data;
+    return body is Map ? Map<String, dynamic>.from(body) : const {};
   }
 
   Future<List<Map<String, dynamic>>> _list(String path) async {

@@ -22,7 +22,7 @@ void main() {
     expect(find.text('Apellidos'), findsOneWidget);
     expect(find.text('Cédula / documento'), findsOneWidget);
     expect(find.text('Correo electrónico'), findsOneWidget);
-    expect(find.text('Fecha de nacimiento (AAAA-MM-DD)'), findsOneWidget);
+    expect(find.text('Fecha de nacimiento'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Confirmar contraseña'),
       200,

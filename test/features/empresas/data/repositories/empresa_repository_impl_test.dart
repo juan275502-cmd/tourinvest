@@ -28,8 +28,7 @@ void main() {
     repository = EmpresaRepositoryImpl(remote);
   });
 
-  RequestOptions requestOptions() =>
-      RequestOptions(path: '/empresas');
+  RequestOptions requestOptions() => RequestOptions(path: '/empresas');
 
   test('getEmpresas convierte DTOs a entidades', () async {
     when(() => remote.getEmpresas()).thenAnswer((_) async => [empresaDto]);

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tourinvest/core/navigation/role_navigation.dart';
 import 'package:tourinvest/features/authentication/presentation/state/auth_notifier.dart';
+import 'package:tourinvest/shared/widgets/section_widgets.dart';
 
 /// Vista de solo lectura con los roles, sin exponer cédula ni fecha de nacimiento.
 class VerificarRolesPage extends ConsumerStatefulWidget {
@@ -39,6 +40,10 @@ class _VerificarRolesPageState extends ConsumerState<VerificarRolesPage> {
   @override
   Widget build(BuildContext context) {
     final auth = ref.watch(authStateProvider);
+    final side = ((MediaQuery.sizeOf(context).width - 1100) / 2).clamp(
+      20.0,
+      double.infinity,
+    );
     return Scaffold(
       appBar: AppBar(
         title: const Text('Verificación de roles'),
@@ -65,13 +70,28 @@ class _VerificarRolesPageState extends ConsumerState<VerificarRolesPage> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.error_outline, size: 40, color: Theme.of(context).colorScheme.error),
+                        Icon(
+                          Icons.error_outline,
+                          size: 40,
+                          color: Theme.of(context).colorScheme.error,
+                        ),
                         const SizedBox(height: 12),
-                        Text('No se pudieron consultar los roles', style: Theme.of(context).textTheme.titleMedium),
+                        Text(
+                          'No se pudieron consultar los roles',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
                         const SizedBox(height: 8),
-                        Text('${snapshot.error}', textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyMedium),
+                        Text(
+                          '${snapshot.error}',
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
                         const SizedBox(height: 16),
-                        FilledButton.icon(onPressed: _refresh, icon: const Icon(Icons.refresh), label: const Text('Reintentar')),
+                        FilledButton.icon(
+                          onPressed: _refresh,
+                          icon: const Icon(Icons.refresh),
+                          label: const Text('Reintentar'),
+                        ),
                       ],
                     ),
                   ),
@@ -88,9 +108,16 @@ class _VerificarRolesPageState extends ConsumerState<VerificarRolesPage> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.people_outline, size: 52, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                  Icon(
+                    Icons.people_outline,
+                    size: 52,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                   const SizedBox(height: 12),
-                  Text('No hay roles registrados', style: Theme.of(context).textTheme.titleMedium),
+                  Text(
+                    'No hay roles registrados',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                 ],
               ),
             );
@@ -98,23 +125,30 @@ class _VerificarRolesPageState extends ConsumerState<VerificarRolesPage> {
           return RefreshIndicator(
             onRefresh: _refresh,
             child: ListView(
-              padding: const EdgeInsets.all(20),
+              padding: EdgeInsets.symmetric(horizontal: side, vertical: 20),
               children: [
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Row(
                       children: [
-                        Icon(Icons.verified_user_outlined, color: Theme.of(context).colorScheme.primary),
+                        Icon(
+                          Icons.verified_user_outlined,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
                         const SizedBox(width: 12),
-                        Expanded(child: Text('Consulta de solo lectura. La autorización se valida con Firebase Authentication.', style: Theme.of(context).textTheme.bodyMedium)),
+                        Expanded(
+                          child: Text(
+                            'Consulta de solo lectura. La autorización se valida con Firebase Authentication.',
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
+                        ),
                       ],
                     ),
                   ),
                 ),
                 const SizedBox(height: 12),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
+                AppTableCard(
                   child: DataTable(
                     columns: const [
                       DataColumn(label: Text('Nombre')),
@@ -124,12 +158,18 @@ class _VerificarRolesPageState extends ConsumerState<VerificarRolesPage> {
                     ],
                     rows: users.map((document) {
                       final data = document.data();
+                      final estado = data['estado'] as String? ?? '';
                       return DataRow(
                         cells: [
                           DataCell(Text(data['nombre1'] as String? ?? '')),
                           DataCell(Text(data['correo'] as String? ?? '')),
                           DataCell(Text(data['rol'] as String? ?? 'Sin rol')),
-                          DataCell(Text(data['estado'] as String? ?? '')),
+                          DataCell(
+                            StatusBadge(
+                             label: estado,
+                              positive: estado.toLowerCase() == 'activo',
+                            ),
+                          ),
                         ],
                       );
                     }).toList(),
